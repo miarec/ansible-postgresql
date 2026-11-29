@@ -2,10 +2,16 @@
 
 # The standard ca-certs are needed because  without them apt_key will fail to
 # validate www.postgresql.org (or probably any other source).
-- name: PostgreSQL | Make sure the CA certificates are available | apt
+# The apt_repository module needs apt-key or gpg. Ubuntu 26.04 has no apt-key,
+# and minimal installations don't include gpg.
+- name: PostgreSQL | Make sure the CA certificates and gpg are available | apt
   apt:
-    pkg: ca-certificates
+    pkg:
+      - ca-certificates
+      - gpg
     state: present
+    update_cache: yes
+    cache_valid_time: "{{apt_cache_valid_time | default (3600)}}"
 
 - name: PostgreSQL | Add PostgreSQL repository apt-key | apt
   get_url:
